@@ -1,0 +1,56 @@
+<!doctype html><html lang=en><head>
+<meta charset=utf-8><title>Grain Toolbox v4</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=manifest href=manifest.json><link rel=apple-touch-icon href=apple-touch-icon.png>
+<meta name=theme-color content=#0b5f2c>
+<style>
+body{font-family:sans-serif;margin:0;background:#f5f6f7}
+header{background:#0b5f2c;color:#fff;padding:10px}
+nav button{margin:3px;padding:8px 12px;border-radius:6px;border:0}
+nav button.active{background:#fff;color:#0b5f2c}
+section{display:none;padding:10px}section.active{display:block}
+.card{background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.banner{padding:12px;background:#c0392b;color:#fff;text-align:center;margin:8px 0;border-radius:8px;font-weight:bold}
+</style></head><body>
+<header><h2>Grain Toolbox v4</h2><nav>
+<button id=tab-dashboard class=active>Dashboard</button>
+<button id=tab-logs>Logs</button>
+<button id=tab-settings>Settings</button>
+</nav></header>
+<section id=dashboard class=active>
+<div id=safetyBanner></div>
+<div class=grid>
+<div class=card><b>Plenum</b><div id=plenum>–</div></div>
+<div class=card><b>Discharge</b><div id=discharge>–</div></div>
+<div class=card><b>Unload %</b><div id=unload>–</div></div>
+<div class=card><b>MC Out</b><div id=mcOut>–</div></div>
+<div class=card><b>MC In</b><div id=mcIn>–</div></div>
+<div class=card><b>Bin Level</b><div id=bin>–</div></div>
+<div class=card><b>Wet Auger</b><div id=wetAuger>–</div></div>
+<div class=card><b>Unload Auger</b><div id=unloadAuger>–</div></div>
+<div class=card><b>Safety State</b><div id=safetyState>–</div></div>
+</div>
+</section>
+<section id=logs><div id=logTable>Logs here</div></section>
+<section id=settings><label>ESP32 URL <input id=espUrl></label><button id=saveSet>Save</button></section>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+const tabs=['dashboard','logs','settings'];tabs.forEach(t=>{document.getElementById('tab-'+t).onclick=()=>{
+tabs.forEach(tt=>{document.getElementById('tab-'+tt).classList.remove('active');document.getElementById(tt).classList.remove('active');});
+document.getElementById('tab-'+t).classList.add('active');document.getElementById(t).classList.add('active');});});
+function updateStatus(data){
+document.getElementById('plenum').textContent=data.plenumF??'–';
+document.getElementById('discharge').textContent=data.dischargeF??'–';
+document.getElementById('unload').textContent=data.unloadPct??'–';
+document.getElementById('mcOut').textContent=data.mcOut??'–';
+document.getElementById('mcIn').textContent=data.mcIn??'–';
+document.getElementById('bin').textContent=data.binLevel??'–';
+document.getElementById('wetAuger').textContent=(data.wetOk?'✅':'❌')+' '+(data.wetAmps??'');
+document.getElementById('unloadAuger').textContent=(data.unloadOk?'✅':'❌')+' '+(data.unloadRpm??'');
+document.getElementById('safetyState').textContent=data.safetyState??'–';
+if(data.safetyState&&data.safetyState.toUpperCase().includes('TRIP')){
+document.getElementById('safetyBanner').innerHTML='<div class=banner>SAFETY TRIPPED</div>';}
+else{document.getElementById('safetyBanner').innerHTML='';}
+}
+</script></body></html>
